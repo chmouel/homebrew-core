@@ -57,6 +57,14 @@ class Julia < Formula
   conflicts_with "juliaup", because: "both install `julia` binaries"
 
   def install
+    # Avoid OOM on arm64 linux runner
+    if OS.linux? && Hardware::CPU.arm64?
+      ENV["JULIA_IMAGE_THREADS"] = "1"
+      ENV["JULIA_CPU_THREADS"] = "1"
+      ENV["JULIA_NUM_PRECOMPILE_TASKS"] = "1"
+      ENV.append "LDFLAGS", "-fuse-ld=gold -Wl,--no-map-whole-files -Wl,--no-keep-memory -Wl,--no-keep-files-mapped"
+    end
+
     # Build documentation available at
     # https://github.com/JuliaLang/julia/blob/v#{version}/doc/build/build.md
     args = %W[
